@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA LIQUIDS — Liquid jak dawniej</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #07090e;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 245, 212, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 25%, rgba(236, 72, 153, 0.08), transparent 35%);
+    }
+    .glass {
+      background: rgba(15, 20, 32, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(20, 27, 45, 0.85), rgba(11, 15, 26, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 245, 212, 0.35);
+      box-shadow: 0 12px 30px -10px rgba(0, 245, 212, 0.15);
+    }
+    .neon-btn {
+      background: linear-gradient(135deg, #00f5d4 0%, #00bbf9 100%);
+      color: #041014;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .neon-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 0 24px rgba(0, 245, 212, 0.4);
+    }
+    .neon-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #07090e; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-400 selection:text-slate-950">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 glass border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-fuchsia-500 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-lg">
+          A
+        </div>
+        <div>
+          <span class="font-extrabold tracking-wider text-white text-lg">AURA LIQUIDS</span>
+          <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-teal-400/10 text-teal-300 border border-teal-400/20">
+            Liquid jak dawniej
+          </span>
+        </div>
+      </div>
+
+      <div id="ticketBadge" class="hidden md:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Połączono z Twoim ticketem Discord</span>
+      </div>
+
+      <button onclick="toggleCart(true)" class="relative flex items-center gap-2.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+        <svg class="w-5 h-5 text-teal-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+        <span class="text-sm font-semibold">Koszyk</span>
+        <span id="cartCount" class="px-2 py-0.5 text-xs font-bold rounded-full bg-teal-400 text-slate-950">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-8">
+    <div class="glass rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+      <div class="max-w-2xl relative z-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/25 text-fuchsia-300 text-xs font-semibold mb-4">
+          ✨ Intensywne kompozycje • Szybka realizacja przez Discord
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight mb-4">
+          Smak, który pamiętasz.<br/>
+          <span class="bg-gradient-to-r from-teal-300 via-cyan-300 to-fuchsia-400 bg-clip-text text-transparent">
+            Liquid jak dawniej.
+          </span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+          Wybierz swoje smaki, pojemność oraz moc. Po kliknięciu <strong>Wyślij zamówienie</strong> Twoje podsumowanie trafi automatycznie bezpośrednio na Twój otwarty ticket na serwerze Discord.
+        </p>
+        <div class="flex flex-wrap gap-3 text-xs text-slate-300">
+          <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">💧 10ml — 20 zł</span>
+          <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">🔥 100ml — 160 zł</span>
+          <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">🚚 Darmowa dostawa od 150 zł</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 flex-1 w-full">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <h2 class="text-xl font-bold text-white">Katalog smaków</h2>
+      <div class="flex flex-wrap gap-2" id="categoryFilters">
+        <button data-cat="ALL" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-400 text-slate-950">Wszystkie</button>
+        <button data-cat="OWOCOWE" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Owocowe & Słodkie</button>
+        <button data-cat="CHŁODZĄCE" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Z chłodzikiem</button>
+        <button data-cat="KLASYCZNE" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Klasyczne</button>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-6 text-center text-xs text-slate-500">
+    AURA LIQUIDS • Produkt przeznaczony wyłącznie dla osób pełnoletnich (18+).
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div id="cartOverlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md glass border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <h3 class="text-lg font-bold text-white">Twoje zamówienie</h3>
+        <p class="text-xs text-slate-400">Podsumowanie zostanie wysłane na Twój ticket Discord</p>
+      </div>
+      <button onclick="toggleCart(false)" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+      <!-- Cart Items -->
+      <div id="cartItemsContainer" class="space-y-3"></div>
+
+      <!-- Checkout Form -->
+      <form id="checkoutForm" class="space-y-4 pt-4 border-t border-white/10">
+        <div>
+          <label for="discordUsername" class="block text-xs font-semibold text-teal-300 uppercase tracking-wider mb-1.5">
+            Nazwa użytkownika z Discorda *
+          </label>
+          <input
+            type="text"
+            id="discordUsername"
+            name="discordUsername"
+            required
+            autocomplete="off"
+            placeholder="np. jan_kowalski"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-teal-400/40 focus:border-teal-300 focus:outline-none text-sm text-white placeholder-slate-500"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">
+            Pole wymagane — po nim bot dopasuje Twój otwarty ticket na serwerze.
+          </p>
+        </div>
+
+        <div>
+          <label for="deliveryMethod" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            Forma odbioru / dostawy *
+          </label>
+          <select
+            id="deliveryMethod"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 focus:border-teal-300 focus:outline-none text-sm text-white"
+          >
+            <option value="Paczkomat InPost">Paczkomat InPost (15 zł / od 150 zł gratis)</option>
+            <option value="Kurier">Kurier (18 zł / od 150 zł gratis)</option>
+            <option value="Odbiór osobisty">Odbiór osobisty (0 zł)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="deliveryAddress" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            Kod paczkomatu / Adres / Miasto *
+          </label>
+          <input
+            type="text"
+            id="deliveryAddress"
+            required
+            placeholder="np. WAW123M lub Odbiór Warszawa"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 focus:border-teal-300 focus:outline-none text-sm text-white placeholder-slate-500"
+          />
+        </div>
+
+        <div>
+          <label for="orderNotes" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            Uwagi do zamówienia (opcjonalnie)
+          </label>
+          <textarea
+            id="orderNotes"
+            rows="2"
+            placeholder="Dodatkowe informacje dla sprzedawcy..."
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 focus:border-teal-300 focus:outline-none text-sm text-white placeholder-slate-500"
+          ></textarea>
+        </div>
+
+        <div id="formError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs"></div>
+
+        <!-- Summary -->
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2 text-sm">
+          <div class="flex justify-between text-slate-400">
+            <span>Produkty:</span>
+            <span id="subtotalText">0.00 zł</span>
+          </div>
+          <div class="flex justify-between text-slate-400">
+            <span>Dostawa:</span>
+            <span id="shippingText">0.00 zł</span>
+          </div>
+          <div class="flex justify-between text-base font-bold text-white pt-2 border-t border-white/10">
+            <span>Razem do zapłaty:</span>
+            <span id="totalText" class="text-teal-300">0.00 zł</span>
+          </div>
+        </div>
+
+        <button type="submit" id="submitOrderBtn" class="w-full py-3.5 rounded-xl neon-btn text-sm shadow-lg">
+          Wyślij zamówienie na mój Ticket
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="glass-card max-w-md w-full rounded-3xl p-7 text-center border border-teal-400/30">
+      <div class="w-16 h-16 rounded-2xl bg-teal-400/15 border border-teal-400/30 text-teal-300 flex items-center justify-center text-3xl mx-auto mb-4">
+        ✓
+      </div>
+      <h3 class="text-2xl font-extrabold text-white mb-2">Zamówienie wysłane!</h3>
+      <p class="text-sm text-slate-300 mb-4">
+        Twoje zestawienie <span id="modalOrderId" class="font-mono font-bold text-teal-300"></span> zostało wysłane na Discorda dla użytkownika <strong id="modalDiscordUser" class="text-white"></strong>.
+      </p>
+      <p class="text-xs text-slate-400 mb-6">
+        Wróć teraz na swój kanał ticketu na Discordzie, aby dokończyć szczegóły płatności.
+      </p>
+      <button onclick="closeSuccessModal()" class="w-full py-3 rounded-xl neon-btn text-sm">
+        Zamknij i wróć do sklepu
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Odczyt parametru ?ticket=<ID_KANALU> przekazanego przez Discord Bot Factory
+    const urlParams = new URLSearchParams(window.location.search);
+    const ticketChannelId = urlParams.get('ticket') || null;
+    if (ticketChannelId) {
+      document.getElementById('ticketBadge').classList.remove('hidden');
+    }
+
+    const PRODUCTS = [
+      {
+        id: 'berry-cotton-classic',
+        name: 'Leśna Wata Premium',
+        category: 'OWOCOWE',
+        badge: 'BESTSELLER',
+        description: 'Czarna wiśnia, porzeczka, poziomka, malina i słodka wata cukrowa w jednej zbalansowanej kompozycji.',
+        accent: 'from-fuchsia-500 to-rose-500',
+        sizes: { '10ml': 20, '100ml': 160 }
+      },
+      {
+        id: 'arctic-currant',
+        name: 'Mroźna Porzeczka & Wiśnia',
+        category: 'CHŁODZĄCE',
+        badge: 'ICE EFFECT',
+        description: 'Głęboka czarna porzeczka z dojrzałą wiśnią przełamana wyraźnym, rześkim chłodzikiem.',
+        accent: 'from-cyan-400 to-blue-500',
+        sizes: { '10ml': 20, '100ml': 160 }
+      },
+      {
+        id: 'wild-strawberry-ice',
+        name: 'Poziomkowy Szron',
+        category: 'CHŁODZĄCE',
+        badge: 'NOWOŚĆ',
+        description: 'Aromatyczna leśna poziomka połączona ze świeżą maliną i kostką lodu.',
+        accent: 'from-teal-400 to-emerald-500',
+        sizes: { '10ml': 20, '100ml': 160 }
+      },
+      {
+        id: 'pink-cloud',
+        name: 'Różowa Chmura',
+        category: 'OWOCOWE',
+        badge: 'SŁODKI',
+        description: 'Puszysta wata cukrowa z nutą soczystej maliny i delikatnym finiszem czerwonych owoców.',
+        accent: 'from-pink-400 to-purple-500',
+        sizes: { '10ml': 20, '100ml': 160 }
+      },
+      {
+        id: 'dark-cherry-gold',
+        name: 'Czarna Wiśnia 2016',
+        category: 'KLASYCZNE',
+        badge: 'OLD SCHOOL',
+        description: 'Intensywna, ciemna wiśnia w starym stylu — pełny, gęsty aromat bez zbędnych dodatków.',
+        accent: 'from-red-500 to-amber-600',
+        sizes: { '10ml': 20, '100ml': 160 }
+      },
+      {
+        id: 'forest-mix',
+        name: 'Leśny Ogród',
+        category: 'KLASYCZNE',
+        badge: 'KLASYK',
+        description: 'Klasyczne połączenie maliny, poziomki i czarnej porzeczki o wyrazistym, naturalnym profilu.',
+        accent: 'from-indigo-400 to-teal-400',
+        sizes: { '10ml': 20, '100ml': 160 }
+      }
+    ];
+
+    const STRENGTHS = ['0 mg', '3 mg', '6 mg', '12 mg', '18 mg', '20 mg (Salt)'];
+    let currentFilter = 'ALL';
+    let cart = [];
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const filtered = currentFilter === 'ALL'
+        ? PRODUCTS
+        : PRODUCTS.filter(p => p.category === currentFilter);
+
+      grid.innerHTML = filtered.map(product => `
+        <article class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-bold tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-teal-300">
+                ${product.badge}
+              </span>
+              <span class="text-xs text-slate-400">${product.category}</span>
+            </div>
+
+            <div class="h-1.5 w-16 rounded-full bg-gradient-to-r ${product.accent} mb-4"></div>
+
+            <h3 class="text-lg font-bold text-white mb-2">${product.name}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-5">${product.description}</p>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-white/10">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Pojemność</label>
+                <select id="size-${product.id}" onchange="updateCardPrice('${product.id}')"
+                  class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-teal-400">
+                  <option value="10ml">10 ml — 20 zł</option>
+                  <option value="100ml">100 ml — 160 zł</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Moc</label>
+                <select id="strength-${product.id}"
+                  class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-teal-400">
+                  ${STRENGTHS.map(s => `<option value="${s}">${s}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <div>
+                <span class="text-[11px] text-slate-400 block">Cena</span>
+                <span id="price-${product.id}" class="text-lg font-extrabold text-white">20.00 zł</span>
+              </div>
+              <button onclick="addToCart('${product.id}')" class="px-4 py-2.5 rounded-xl neon-btn text-xs">
+                + Do koszyka
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function updateCardPrice(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      const size = document.getElementById(`size-${productId}`).value;
+      const price = product.sizes[size];
+      document.getElementById(`price-${productId}`).textContent = `${price.toFixed(2)} zł`;
+    }
+
+    function addToCart(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      const size = document.getElementById(`size-${productId}`).value;
+      const strength = document.getElementById(`strength-${productId}`).value;
+      const unitPrice = product.sizes[size];
+      const key = `${productId}__${size}__${strength}`;
+
+      const existing = cart.find(item => item.key === key);
+      if (existing) {
+        existing.qty += 1;
+        existing.lineTotal = existing.qty * existing.unitPrice;
+      } else {
+        cart.push({
+          key,
+          id: product.id,
+          name: product.name,
+          size,
+          strength,
+          unitPrice,
+          qty: 1,
+          lineTotal: unitPrice
+        });
+      }
+
+      renderCart();
+      toggleCart(true);
+    }
+
+    function changeQty(key, delta) {
+      const index = cart.findIndex(i => i.key === key);
+      if (index === -1) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      } else {
+        cart[index].lineTotal = cart[index].qty * cart[index].unitPrice;
+      }
+      renderCart();
+    }
+
+    function getShippingCost(subtotal) {
+      if (subtotal === 0) return 0;
+      const method = document.getElementById('deliveryMethod').value;
+      if (method === 'Odbiór osobisty' || subtotal >= 150) return 0;
+      return method === 'Kurier' ? 18 : 15;
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItemsContainer');
+      const countEl = document.getElementById('cartCount');
+      const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+      countEl.textContent = totalItems;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-2xl bg-white/5 border border-dashed border-white/10">
+            <p class="text-sm text-slate-400">Twój koszyk jest pusty.</p>
+            <p class="text-xs text-slate-500 mt-1">Dodaj wybrane liquidy z katalogu.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = cart.map(item => `
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-white">${item.name}</div>
+              <div class="text-xs text-teal-300 mt-0.5">${item.size} • ${item.strength}</div>
+              <div class="text-xs text-slate-400 mt-1">${item.lineTotal.toFixed(2)} zł</div>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-950 px-2 py-1 rounded-xl border border-white/10">
+              <button type="button" onclick="changeQty('${item.key}', -1)" class="w-6 h-6 text-slate-300 hover:text-white font-bold">−</button>
+              <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+              <button type="button" onclick="changeQty('${item.key}', 1)" class="w-6 h-6 text-slate-300 hover:text-white font-bold">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + item.lineTotal, 0);
+      const shipping = getShippingCost(subtotal);
+      const total = subtotal + shipping;
+
+      document.getElementById('subtotalText').textContent = `${subtotal.toFixed(2)} zł`;
+      document.getElementById('shippingText').textContent = shipping === 0 && subtotal > 0 ? 'GRATIS (0.00 zł)' : `${shipping.toFixed(2)} zł`;
+      document.getElementById('totalText').textContent = `${total.toFixed(2)} zł`;
+    }
+
+    function toggleCart(open) {
+      const overlay = document.getElementById('cartOverlay');
+      const drawer = document.getElementById('cartDrawer');
+      if (open) {
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function closeSuccessModal() {
+      const modal = document.getElementById('successModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('deliveryMethod').addEventListener('change', renderCart);
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10';
+        });
+        btn.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-400 text-slate-950';
+        currentFilter = btn.dataset.cat;
+        renderProducts();
+      });
+    });
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorBox = document.getElementById('formError');
+      errorBox.classList.add('hidden');
+
+      if (cart.length === 0) {
+        errorBox.textContent = 'Dodaj przynajmniej jeden produkt do koszyka przed wysłaniem zamówienia.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const discordInput = document.getElementById('discordUsername');
+      const discordUsername = discordInput.value.trim();
+      if (!discordUsername) {
+        discordInput.focus();
+        errorBox.textContent = 'Wpisz swoją nazwę użytkownika z Discorda — to pole jest wymagane.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + item.lineTotal, 0);
+      const shipping = getShippingCost(subtotal);
+      const total = subtotal + shipping;
+      const orderId = `AURA-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      const submitBtn = document.getElementById('submitOrderBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Wysyłanie na Twój Ticket...';
+
+      const payload = {
+        orderId,
+        createdAt: new Date().toISOString(),
+        customer: {
+          discordUsername,
+          ticketChannelId,
+          deliveryMethod: document.getElementById('deliveryMethod').value,
+          address: document.getElementById('deliveryAddress').value.trim(),
+          notes: document.getElementById('orderNotes').value.trim()
+        },
+        items: cart,
+        subtotal,
+        shipping,
+        total
+      };
+
+      try {
+        const response = await fetch('/api/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data.error || 'Wystąpił błąd podczas wysyłania zamówienia.');
+        }
+
+        cart = [];
+        renderCart();
+        toggleCart(false);
+        document.getElementById('checkoutForm').reset();
+
+        document.getElementById('modalOrderId').textContent = `#${orderId}`;
+        document.getElementById('modalDiscordUser').textContent = discordUsername;
+        const modal = document.getElementById('successModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Wyślij zamówienie na mój Ticket';
+      }
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>

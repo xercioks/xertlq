@@ -6,9 +6,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 
-const FONT_CANDIDATES = [
+const FONT_CANDIDATE_FILES = [
   path.join(process.cwd(), 'fonts', 'Inter-Regular.ttf'),
   path.join(process.cwd(), 'fonts', 'Inter-Bold.ttf'),
+  path.join(process.cwd(), 'fonts', 'Roboto-Regular.ttf'),
+  path.join(process.cwd(), 'fonts', 'Roboto-Bold.ttf'),
   path.join(process.cwd(), 'fonts', 'DejaVuSans.ttf'),
   '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 ];
@@ -66,9 +68,44 @@ function formatDatePl(createdAt) {
   });
 }
 
-function getAvailableFonts() {
-  const files = FONT_CANDIDATES.filter(p => fs.existsSync(p));
-  return files;
+function loadProjectFontBuffers() {
+  const buffers = [];
+  const seen = new Set();
+
+  const addFile = filePath => {
+    const resolved = path.resolve(filePath);
+    if (seen.has(resolved)) return;
+    seen.add(resolved);
+
+    try {
+      if (fs.existsSync(resolved)) {
+        const buf = fs.readFileSync(resolved);
+        if (buf.length > 0) {
+          buffers.push(buf);
+        }
+      }
+    } catch (err) {
+      console.warn('Nie udało się wczytać czcionki:', resolved, err?.message);
+    }
+  };
+
+  for (const candidate of FONT_CANDIDATE_FILES) {
+    addFile(candidate);
+  }
+
+  const fontsDir = path.join(process.cwd(), 'fonts');
+  try {
+    if (fs.existsSync(fontsDir)) {
+      const files = fs.readdirSync(fontsDir).filter(f => /\.(ttf|otf)$/i.test(f));
+      for (const file of files) {
+        addFile(path.join(fontsDir, file));
+      }
+    }
+  } catch (err) {
+    console.warn('Błąd odczytu folderu fonts:', err?.message);
+  }
+
+  return buffers;
 }
 
 function buildOrderPng({ orderId, discordUsername, customer, items, subtotal, shipping, total, createdAt }) {
@@ -108,12 +145,12 @@ function buildOrderPng({ orderId, discordUsername, customer, items, subtotal, sh
         <g>
           <rect x="52" y="${y}" width="${width - 104}" height="64" rx="16" fill="#0f172a" stroke="#1e293b" stroke-width="1.5" />
           <rect x="52" y="${y + 12}" width="5" height="40" rx="2.5" fill="${idx % 2 === 0 ? '#00f5d4' : '#e879f9'}" />
-          <text x="76" y="${y + 28}" fill="#f8fafc" font-size="20" font-weight="700" font-family="Inter, DejaVu Sans, sans-serif">${name}</text>
-          <text x="76" y="${y + 50}" fill="#94a3b8" font-size="14" font-family="Inter, DejaVu Sans, sans-serif">${variant}</text>
+          <text x="76" y="${y + 28}" fill="#f8fafc" font-size="20" font-weight="700" font-family="sans-serif">${name}</text>
+          <text x="76" y="${y + 50}" fill="#94a3b8" font-size="14" font-family="sans-serif">${variant}</text>
           <rect x="650" y="${y + 17}" width="64" height="30" rx="10" fill="#172554" stroke="#38bdf8" stroke-opacity="0.35" />
-          <text x="682" y="${y + 37}" text-anchor="middle" fill="#7dd3fc" font-size="15" font-weight="700" font-family="Inter, DejaVu Sans, sans-serif">×${qty}</text>
-          <text x="904" y="${y + 30}" text-anchor="end" fill="#00f5d4" font-size="21" font-weight="800" font-family="Inter, DejaVu Sans, sans-serif">${escapeXml(lineTotal)}</text>
-          <text x="904" y="${y + 50}" text-anchor="end" fill="#64748b" font-size="12" font-family="Inter, DejaVu Sans, sans-serif">${escapeXml(unitPrice)} / szt.</text>
+          <text x="682" y="${y + 37}" text-anchor="middle" fill="#7dd3fc" font-size="15" font-weight="700" font-family="sans-serif">×${qty}</text>
+          <text x="904" y="${y + 30}" text-anchor="end" fill="#00f5d4" font-size="21" font-weight="800" font-family="sans-serif">${escapeXml(lineTotal)}</text>
+          <text x="904" y="${y + 50}" text-anchor="end" fill="#64748b" font-size="12" font-family="sans-serif">${escapeXml(unitPrice)} / szt.</text>
         </g>
       `;
     })
@@ -123,14 +160,14 @@ function buildOrderPng({ orderId, discordUsername, customer, items, subtotal, sh
     hiddenCount > 0
       ? `
         <rect x="52" y="${itemsStartY + visibleItems.length * rowHeight}" width="${width - 104}" height="52" rx="14" fill="#0b1220" stroke="#334155" stroke-dasharray="6 6" />
-        <text x="${width / 2}" y="${itemsStartY + visibleItems.length * rowHeight + 32}" text-anchor="middle" fill="#94a3b8" font-size="16" font-family="Inter, DejaVu Sans, sans-serif">+ jeszcze ${hiddenCount} pozycji w zamówieniu</text>
+        <text x="${width / 2}" y="${itemsStartY + visibleItems.length * rowHeight + 32}" text-anchor="middle" fill="#94a3b8" font-size="16" font-family="sans-serif">+ jeszcze ${hiddenCount} pozycji w zamówieniu</text>
       `
       : '';
 
   const notesSvgLines = notesLines
     .map(
       (line, i) =>
-        `<text x="76" y="${notesY + 58 + i * 24}" fill="#e2e8f0" font-size="16" font-family="Inter, DejaVu Sans, sans-serif">${escapeXml(line)}</text>`
+        `<text x="76" y="${notesY + 58 + i * 24}" fill="#e2e8f0" font-size="16" font-family="sans-serif">${escapeXml(line)}</text>`
     )
     .join('\n');
 
@@ -166,62 +203,66 @@ function buildOrderPng({ orderId, discordUsername, customer, items, subtotal, sh
 
       <!-- Nagłówek -->
       <rect x="52" y="38" width="232" height="30" rx="15" fill="#00f5d4" fill-opacity="0.12" stroke="#00f5d4" stroke-opacity="0.4" />
-      <text x="168" y="58" text-anchor="middle" fill="#5eead4" font-size="13" font-weight="700" letter-spacing="1.5" font-family="Inter, DejaVu Sans, sans-serif">LIQUIDY JAK DAWNIEJ</text>
+      <text x="168" y="58" text-anchor="middle" fill="#5eead4" font-size="13" font-weight="700" letter-spacing="1.5" font-family="sans-serif">LIQUIDY JAK DAWNIEJ</text>
 
-      <text x="${width - 52}" y="58" text-anchor="end" fill="#94a3b8" font-size="15" font-family="Inter, DejaVu Sans, sans-serif">${escapeXml(dateLabel)}</text>
+      <text x="${width - 52}" y="58" text-anchor="end" fill="#94a3b8" font-size="15" font-family="sans-serif">${escapeXml(dateLabel)}</text>
 
-      <text x="52" y="116" fill="#ffffff" font-size="42" font-weight="800" font-family="Inter, DejaVu Sans, sans-serif">ZAMÓWIENIE #${escapeXml(orderId || '—')}</text>
-      <text x="52" y="148" fill="#94a3b8" font-size="17" font-family="Inter, DejaVu Sans, sans-serif">Nowe zgłoszenie koszyka przesłane na kanał ticketu Discord</text>
+      <text x="52" y="116" fill="#ffffff" font-size="42" font-weight="800" font-family="sans-serif">ZAMÓWIENIE #${escapeXml(orderId || '—')}</text>
+      <text x="52" y="148" fill="#94a3b8" font-size="17" font-family="sans-serif">Nowe zgłoszenie koszyka przesłane na kanał ticketu Discord</text>
 
       <!-- Karty informacyjne -->
       <rect x="52" y="176" width="280" height="148" rx="20" fill="#0c1324" stroke="#1e293b" stroke-width="1.5" />
-      <text x="76" y="212" fill="#64748b" font-size="12" font-weight="700" letter-spacing="1.4" font-family="Inter, DejaVu Sans, sans-serif">KLIENT DISCORD</text>
-      <text x="76" y="252" fill="#ffffff" font-size="25" font-weight="800" font-family="Inter, DejaVu Sans, sans-serif">@${escapeXml(discordUsername)}</text>
+      <text x="76" y="212" fill="#64748b" font-size="12" font-weight="700" letter-spacing="1.4" font-family="sans-serif">KLIENT DISCORD</text>
+      <text x="76" y="252" fill="#ffffff" font-size="25" font-weight="800" font-family="sans-serif">@${escapeXml(discordUsername)}</text>
       <rect x="76" y="274" width="144" height="28" rx="10" fill="#10b981" fill-opacity="0.14" stroke="#34d399" stroke-opacity="0.35" />
-      <text x="148" y="293" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700" font-family="Inter, DejaVu Sans, sans-serif">TICKET DOPASOWANY</text>
+      <text x="148" y="293" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700" font-family="sans-serif">TICKET DOPASOWANY</text>
 
       <rect x="350" y="176" width="320" height="148" rx="20" fill="#0c1324" stroke="#1e293b" stroke-width="1.5" />
-      <text x="374" y="212" fill="#64748b" font-size="12" font-weight="700" letter-spacing="1.4" font-family="Inter, DejaVu Sans, sans-serif">DOSTAWA / ODBIÓR</text>
-      <text x="374" y="248" fill="#f8fafc" font-size="21" font-weight="700" font-family="Inter, DejaVu Sans, sans-serif">${escapeXml(deliveryMethod)}</text>
-      <text x="374" y="278" fill="#cbd5e1" font-size="16" font-family="Inter, DejaVu Sans, sans-serif">${escapeXml(addressLines[0])}</text>
-      ${addressLines[1] ? `<text x="374" y="302" fill="#94a3b8" font-size="15" font-family="Inter, DejaVu Sans, sans-serif">${escapeXml(addressLines[1])}</text>` : ''}
+      <text x="374" y="212" fill="#64748b" font-size="12" font-weight="700" letter-spacing="1.4" font-family="sans-serif">DOSTAWA / ODBIÓR</text>
+      <text x="374" y="248" fill="#f8fafc" font-size="21" font-weight="700" font-family="sans-serif">${escapeXml(deliveryMethod)}</text>
+      <text x="374" y="278" fill="#cbd5e1" font-size="16" font-family="sans-serif">${escapeXml(addressLines[0])}</text>
+      ${addressLines[1] ? `<text x="374" y="302" fill="#94a3b8" font-size="15" font-family="sans-serif">${escapeXml(addressLines[1])}</text>` : ''}
 
       <rect x="688" y="176" width="240" height="148" rx="20" fill="#0c1324" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1.5" />
-      <text x="712" y="212" fill="#64748b" font-size="12" font-weight="700" letter-spacing="1.4" font-family="Inter, DejaVu Sans, sans-serif">WARTOŚĆ KOSZYKA</text>
-      <text x="712" y="254" fill="#00f5d4" font-size="30" font-weight="800" font-family="Inter, DejaVu Sans, sans-serif">${escapeXml(formatMoney(total))}</text>
-      <text x="712" y="284" fill="#94a3b8" font-size="14" font-family="Inter, DejaVu Sans, sans-serif">Dostawa: ${escapeXml(shippingLabel)}</text>
-      <text x="712" y="306" fill="#64748b" font-size="13" font-family="Inter, DejaVu Sans, sans-serif">Pozycji: ${items.length}</text>
+      <text x="712" y="212" fill="#64748b" font-size="12" font-weight="700" letter-spacing="1.4" font-family="sans-serif">WARTOŚĆ KOSZYKA</text>
+      <text x="712" y="254" fill="#00f5d4" font-size="30" font-weight="800" font-family="sans-serif">${escapeXml(formatMoney(total))}</text>
+      <text x="712" y="284" fill="#94a3b8" font-size="14" font-family="sans-serif">Dostawa: ${escapeXml(shippingLabel)}</text>
+      <text x="712" y="306" fill="#64748b" font-size="13" font-family="sans-serif">Pozycji: ${items.length}</text>
 
       <!-- Sekcja produktów -->
-      <text x="52" y="376" fill="#e2e8f0" font-size="16" font-weight="800" letter-spacing="1.4" font-family="Inter, DejaVu Sans, sans-serif">WYBRANE LIQUIDY</text>
-      <text x="${width - 52}" y="376" text-anchor="end" fill="#64748b" font-size="14" font-family="Inter, DejaVu Sans, sans-serif">PODSUMOWANIE POZYCJI</text>
+      <text x="52" y="376" fill="#e2e8f0" font-size="16" font-weight="800" letter-spacing="1.4" font-family="sans-serif">WYBRANE LIQUIDY</text>
+      <text x="${width - 52}" y="376" text-anchor="end" fill="#64748b" font-size="14" font-family="sans-serif">PODSUMOWANIE POZYCJI</text>
       ${itemRowsSvg}
       ${overflowRowSvg}
 
       <!-- Podsumowanie kwot -->
       <rect x="52" y="${summaryY}" width="${width - 104}" height="112" rx="20" fill="#0b1222" stroke="#00f5d4" stroke-opacity="0.38" stroke-width="1.5" />
-      <text x="78" y="${summaryY + 38}" fill="#94a3b8" font-size="16" font-family="Inter, DejaVu Sans, sans-serif">Produkty: ${escapeXml(formatMoney(subtotal))}    •    Dostawa: ${escapeXml(shippingLabel)}</text>
-      <text x="78" y="${summaryY + 80}" fill="#ffffff" font-size="24" font-weight="800" font-family="Inter, DejaVu Sans, sans-serif">RAZEM DO ZAPŁATY</text>
-      <text x="${width - 78}" y="${summaryY + 82}" text-anchor="end" fill="url(#neonBar)" font-size="38" font-weight="800" font-family="Inter, DejaVu Sans, sans-serif">${escapeXml(formatMoney(total))}</text>
+      <text x="78" y="${summaryY + 38}" fill="#94a3b8" font-size="16" font-family="sans-serif">Produkty: ${escapeXml(formatMoney(subtotal))}    •    Dostawa: ${escapeXml(shippingLabel)}</text>
+      <text x="78" y="${summaryY + 80}" fill="#ffffff" font-size="24" font-weight="800" font-family="sans-serif">RAZEM DO ZAPŁATY</text>
+      <text x="${width - 78}" y="${summaryY + 82}" text-anchor="end" fill="url(#neonBar)" font-size="38" font-weight="800" font-family="sans-serif">${escapeXml(formatMoney(total))}</text>
 
       <!-- Uwagi klienta -->
       <rect x="52" y="${notesY}" width="${width - 104}" height="${notesBoxHeight}" rx="18" fill="#0c1324" stroke="#1e293b" stroke-width="1.5" />
-      <text x="76" y="${notesY + 30}" fill="#64748b" font-size="12" font-weight="700" letter-spacing="1.4" font-family="Inter, DejaVu Sans, sans-serif">UWAGI KLIENTA</text>
+      <text x="76" y="${notesY + 30}" fill="#64748b" font-size="12" font-weight="700" letter-spacing="1.4" font-family="sans-serif">UWAGI KLIENTA</text>
       ${notesSvgLines}
 
       <!-- Stopka -->
-      <text x="52" y="${height - 26}" fill="#64748b" font-size="13" font-family="Inter, DejaVu Sans, sans-serif">Liquidy jak dawniej  •  Leśna Wata Premium  •  Wygenerowano automatycznie</text>
-      <text x="${width - 52}" y="${height - 26}" text-anchor="end" fill="#64748b" font-size="13" font-family="Inter, DejaVu Sans, sans-serif">18+</text>
+      <text x="52" y="${height - 26}" fill="#64748b" font-size="13" font-family="sans-serif">Liquidy jak dawniej  •  Leśna Wata Premium  •  Wygenerowano automatycznie</text>
+      <text x="${width - 52}" y="${height - 26}" text-anchor="end" fill="#64748b" font-size="13" font-family="sans-serif">18+</text>
     </svg>
   `;
 
-  const fontFiles = getAvailableFonts();
+  const fontBuffers = loadProjectFontBuffers();
+  if (fontBuffers.length === 0) {
+    console.warn('Brak plików .ttf/.otf w folderze fonts/ — na Vercel teksty mogą nie wyrenderować się poprawnie.');
+  }
+
   const resvg = new Resvg(svg, {
     fitTo: { mode: 'width', value: width },
     font: {
-      fontFiles,
-      loadSystemFonts: fontFiles.length === 0,
-      defaultFontFamily: 'Inter'
+      fontBuffers,
+      loadSystemFonts: true,
+      defaultFontFamily: 'sans-serif'
     }
   });
 
